@@ -1,16 +1,50 @@
 async function searchByAPIAndKeyWord(apiId, query) {
     try {
         let apiUrl, apiName, apiBaseUrl;
+        const customApiIndex = apiId.startsWith('custom_') ? apiId.replace('custom_', '') : null;
+        const customApiInfo = customApiIndex ? getCustomApiInfo(customApiIndex) : null;
+
+        const buildProxiedUrl = async (url) => {
+            const encodedProxyUrl = PROXY_URL + encodeURIComponent(url);
+            return window.ProxyAuth?.addAuthToProxyUrl
+                ? window.ProxyAuth.addAuthToProxyUrl(encodedProxyUrl)
+                : encodedProxyUrl;
+        };
+
+        const fetchJsonWithTimeout = async (url, timeout = 15000) => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+            try {
+                const response = await fetch(url, {
+                    headers: API_CONFIG.search.headers,
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    return null;
+                }
+
+                return response.json();
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        };
+
+        const mapResultList = (list) => list.map(item => ({
+            ...item,
+            source_name: apiName,
+            source_code: apiId,
+            api_url: customApiInfo?.url
+        }));
         
         // 处理自定义API
-        if (apiId.startsWith('custom_')) {
-            const customIndex = apiId.replace('custom_', '');
-            const customApi = getCustomApiInfo(customIndex);
-            if (!customApi) return [];
+        if (customApiIndex) {
+            if (!customApiInfo) return [];
             
-            apiBaseUrl = customApi.url;
+            apiBaseUrl = customApiInfo.url;
             apiUrl = apiBaseUrl + API_CONFIG.search.path + encodeURIComponent(query);
-            apiName = customApi.name;
+            apiName = customApiInfo.name;
         } else {
             // 内置API
             if (!API_SITES[apiId]) return [];
@@ -19,39 +53,20 @@ async function searchByAPIAndKeyWord(apiId, query) {
             apiName = API_SITES[apiId].name;
         }
         
-        // 添加超时处理
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
-        
         // 添加鉴权参数到代理URL
-        const proxiedUrl = await window.ProxyAuth?.addAuthToProxyUrl ? 
-            await window.ProxyAuth.addAuthToProxyUrl(PROXY_URL + encodeURIComponent(apiUrl)) :
-            PROXY_URL + encodeURIComponent(apiUrl);
-        
-        const response = await fetch(proxiedUrl, {
-            headers: API_CONFIG.search.headers,
-            signal: controller.signal
-        });
-        
-        clearTimeout(timeoutId);
-        
-        if (!response.ok) {
+        const proxiedUrl = await buildProxiedUrl(apiUrl);
+        const data = await fetchJsonWithTimeout(proxiedUrl);
+
+        if (!data) {
             return [];
         }
-        
-        const data = await response.json();
-        
+
         if (!data || !data.list || !Array.isArray(data.list) || data.list.length === 0) {
             return [];
         }
         
         // 处理第一页结果
-        const results = data.list.map(item => ({
-            ...item,
-            source_name: apiName,
-            source_code: apiId,
-            api_url: apiId.startsWith('custom_') ? getCustomApiInfo(apiId.replace('custom_', ''))?.url : undefined
-        }));
+        const results = mapResultList(data.list);
         
         // 获取总页数
         const pageCount = data.pagecount || 1;
@@ -71,34 +86,14 @@ async function searchByAPIAndKeyWord(apiId, query) {
                 // 创建获取额外页的Promise
                 const pagePromise = (async () => {
                     try {
-                        const pageController = new AbortController();
-                        const pageTimeoutId = setTimeout(() => pageController.abort(), 15000);
-                        
                         // 添加鉴权参数到代理URL
-                        const proxiedPageUrl = await window.ProxyAuth?.addAuthToProxyUrl ? 
-                            await window.ProxyAuth.addAuthToProxyUrl(PROXY_URL + encodeURIComponent(pageUrl)) :
-                            PROXY_URL + encodeURIComponent(pageUrl);
-                        
-                        const pageResponse = await fetch(proxiedPageUrl, {
-                            headers: API_CONFIG.search.headers,
-                            signal: pageController.signal
-                        });
-                        
-                        clearTimeout(pageTimeoutId);
-                        
-                        if (!pageResponse.ok) return [];
-                        
-                        const pageData = await pageResponse.json();
+                        const proxiedPageUrl = await buildProxiedUrl(pageUrl);
+                        const pageData = await fetchJsonWithTimeout(proxiedPageUrl);
                         
                         if (!pageData || !pageData.list || !Array.isArray(pageData.list)) return [];
                         
                         // 处理当前页结果
-                        return pageData.list.map(item => ({
-                            ...item,
-                            source_name: apiName,
-                            source_code: apiId,
-                            api_url: apiId.startsWith('custom_') ? getCustomApiInfo(apiId.replace('custom_', ''))?.url : undefined
-                        }));
+                        return mapResultList(pageData.list);
                     } catch (error) {
                         console.warn(`API ${apiId} 第${page}页搜索失败:`, error);
                         return [];
