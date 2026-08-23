@@ -37,22 +37,25 @@ LibreTV 全局样式
 }
 
 :root {
-    /* 赛博影视主题配色方案 - 柔和版 */
-    --primary-color: #00ccff;       /* 霓虹蓝主色调 */
-    --primary-light: #33d6ff;       /* 浅霓虹蓝变体 */
-    --secondary-color: #0f1622;     /* 深蓝黑背景色 */
-    --accent-color: #ff3c78;        /* 霓虹粉强调色 */
-    --text-color: #e6f2ff;          /* 柔和的蓝白色文本 */
-    --text-muted: #8599b2;          /* 淡蓝灰色次级文本 */
-    --border-color: rgba(0, 204, 255, 0.15);
-    --page-gradient-start: #0f1622; /* 深蓝黑起始色 */
-    --page-gradient-end: #192231;   /* 深靛蓝结束色 */
-    --card-gradient-start: #121b29; /* 卡片起始色 */
-    --card-gradient-end: #1c2939;   /* 卡片结束色 */
-    --card-accent: rgba(0, 204, 255, 0.12); /* 霓虹蓝卡片强调色 */
-    --card-hover-border: rgba(0, 204, 255, 0.5); /* 悬停边框颜色 */
+    /* Anthropic-inspired editorial theme */
+    --primary-color: #c15f3c;
+    --primary-light: #df8a68;
+    --secondary-color: #f5efe4;
+    --accent-color: #6f5b3e;
+    --text-color: #241f1a;
+    --text-muted: #6f675d;
+    --border-color: rgba(55, 45, 35, 0.16);
+    --page-gradient-start: #f7f0e5;
+    --page-gradient-end: #eee2d0;
+    --card-gradient-start: #fffaf1;
+    --card-gradient-end: #f1e5d4;
+    --card-accent: rgba(193, 95, 60, 0.08);
+    --card-hover-border: rgba(112, 91, 62, 0.34);
+    --surface-color: #fffaf1;
+    --surface-muted: #efe3d1;
+    --ink-soft: #423a31;
+    --shadow-soft: 0 18px 45px rgba(66, 58, 49, 0.12);
 }
-
 .page-bg {
     background: linear-gradient(180deg, var(--page-gradient-start), var(--page-gradient-end));
     min-height: 100vh;
@@ -1026,4 +1029,220 @@ body {
         max-height: 6rem;
         font-size: 0.8rem;
     }
+}
+
+/* Anthropic-style warm editorial theme overrides */
+html {
+    color-scheme: light;
+}
+
+body {
+    color: var(--text-color) !important;
+    font-family: Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", serif;
+    letter-spacing: -0.01em;
+}
+
+.page-bg {
+    background-color: var(--page-gradient-start);
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(193, 95, 60, 0.10), transparent 26rem),
+        radial-gradient(circle at 88% 8%, rgba(111, 91, 62, 0.10), transparent 24rem),
+        linear-gradient(180deg, var(--page-gradient-start), var(--page-gradient-end));
+}
+
+.text-white,
+.text-gray-200,
+.text-gray-300,
+.text-gray-400,
+.text-gray-500,
+.text-blue-400,
+.text-pink-400,
+.text-red-500 {
+    color: var(--text-color) !important;
+}
+
+.text-gray-400,
+.text-gray-500,
+.text-gray-300 {
+    color: var(--text-muted) !important;
+}
+
+a,
+.footer a,
+.text-blue-400 {
+    color: var(--accent-color) !important;
+}
+
+a:hover,
+.footer a:hover {
+    color: var(--primary-color) !important;
+}
+
+.bg-\[\#111\],
+.bg-\[\#151515\],
+.bg-\[\#191919\],
+.bg-\[\#1a1a1a\],
+.bg-\[\#0a0a0a\],
+.bg-\[\#222\],
+.from-\[\#111\],
+.to-\[\#0a0a0a\] {
+    background: var(--surface-color) !important;
+}
+
+.bg-\[\#333\],
+.bg-\[\#444\],
+.hover\:bg-\[\#333\]:hover,
+.hover\:bg-\[\#444\]:hover,
+.hover\:bg-\[\#555\]:hover {
+    background: var(--surface-muted) !important;
+}
+
+.border-\[\#333\],
+.border-\[\#222\],
+.border-\[\#444\],
+.border-y,
+.border-l,
+.border-r,
+.border-t {
+    border-color: var(--border-color) !important;
+}
+
+.gradient-text,
+.bg-clip-text.text-transparent {
+    background: none !important;
+    -webkit-text-fill-color: currentColor;
+    color: var(--text-color) !important;
+}
+
+h1,
+h2,
+h3,
+.gradient-text {
+    font-weight: 500 !important;
+    letter-spacing: -0.045em;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+.close-btn,
+.top-corner-button,
+.search-tag,
+.recent-search-tag,
+.douban-tag,
+.card-hover,
+input,
+.modal-content,
+#modal > div,
+#passwordModal > div,
+#disclaimerModal > div {
+    border-radius: 0.25rem !important;
+}
+
+button,
+.close-btn,
+.top-corner-button {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+    box-shadow: none !important;
+}
+
+button:hover,
+.close-btn:hover,
+.top-corner-button:hover {
+    background: var(--surface-muted) !important;
+    border-color: var(--accent-color) !important;
+}
+
+.search-input,
+input[type="text"],
+input[type="password"] {
+    background: rgba(255, 250, 241, 0.9) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-color) !important;
+}
+
+.search-input:focus,
+input[type="text"]:focus,
+input[type="password"]:focus {
+    background: #fffdf7 !important;
+    border-color: var(--accent-color) !important;
+    box-shadow: 0 0 0 3px rgba(193, 95, 60, 0.12);
+}
+
+.card-hover,
+#modal > div,
+#passwordModal > div,
+#disclaimerModal > div,
+main .rounded-xl,
+main .rounded-2xl {
+    background: rgba(255, 250, 241, 0.86) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.card-hover::before {
+    background: linear-gradient(90deg, transparent, rgba(193, 95, 60, 0.10), transparent);
+}
+
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 55px rgba(66, 58, 49, 0.16) !important;
+}
+
+.footer,
+header,
+.settings-panel,
+#historyPanel {
+    background: rgba(247, 240, 229, 0.92) !important;
+    border-color: var(--border-color) !important;
+    backdrop-filter: blur(16px);
+}
+
+.bg-gradient-to-r,
+.bg-gradient-to-br,
+.from-indigo-500,
+.via-purple-500,
+.to-pink-500,
+.from-blue-500,
+.to-cyan-500,
+.bg-pink-600,
+.bg-blue-600,
+.bg-red-500,
+.bg-green-400,
+.bg-yellow-500 {
+    background: var(--primary-color) !important;
+    color: #fffaf1 !important;
+}
+
+.douban-tag,
+.recent-search-tag,
+.search-tag {
+    background: rgba(255, 250, 241, 0.72) !important;
+    border-color: var(--border-color) !important;
+    color: var(--ink-soft) !important;
+}
+
+.douban-tag.active,
+.douban-toggle-button.active {
+    background: var(--primary-color) !important;
+    color: #fffaf1 !important;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--surface-muted);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(111, 91, 62, 0.36);
+}
+
+* {
+    scrollbar-color: rgba(111, 91, 62, 0.36) var(--surface-muted);
 }
